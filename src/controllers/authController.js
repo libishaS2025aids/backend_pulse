@@ -4,10 +4,11 @@ import User from "../models/User.js";
 import logger from "../utils/logger.js";
 import { recordActivity } from "../utils/activity.js";
 
+const isProduction = process.env.NODE_ENV === "production";
 const cookieOptions = {
   httpOnly: true,
-  secure: process.env.NODE_ENV === "production",
-  sameSite: "lax",
+  secure: isProduction,
+  sameSite: isProduction ? "none" : "lax",
   maxAge: 7 * 24 * 60 * 60 * 1000
 };
 
@@ -52,7 +53,7 @@ export async function login(req, res, next) {
 export async function logout(req, res, next) {
   try {
     res.clearCookie("token", {
-      httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax"
+      httpOnly: true, secure: isProduction, sameSite: isProduction ? "none" : "lax"
     });
     if (req.user) await recordActivity({ user: req.user, action: "Logged out" }, req.app.get("io"));
     res.json({ message: "Logged out successfully" });

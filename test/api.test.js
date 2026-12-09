@@ -58,6 +58,18 @@ beforeEach(() => {
 });
 
 describe("Authentication APIs", () => {
+  test("allows the deployed frontend to make credentialed API requests", async () => {
+    const response = await request(app)
+      .options("/api/auth/register")
+      .set("Origin", "https://pulsework-ai-two.vercel.app")
+      .set("Access-Control-Request-Method", "POST")
+      .set("Access-Control-Request-Headers", "content-type");
+
+    expect(response.status).toBe(204);
+    expect(response.headers["access-control-allow-origin"]).toBe("https://pulsework-ai-two.vercel.app");
+    expect(response.headers["access-control-allow-credentials"]).toBe("true");
+  });
+
   test("registers a valid user and sets an authentication cookie", async () => {
     userModel.findOne.mockResolvedValue(null);
     userModel.countDocuments.mockResolvedValue(0);

@@ -10,9 +10,14 @@ import extraRoutes from "./routes/extraRoutes.js";
 import { notFound, errorHandler } from "./middleware/errorHandler.js";
 
 const app = express();
+export const allowedClientOrigins = [...new Set([
+  "http://localhost:5173",
+  "https://pulsework-ai-two.vercel.app",
+  ...(process.env.CLIENT_URL || "").split(",").map(origin => origin.trim()).filter(Boolean)
+])];
 
 app.use(helmet());
-app.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:5173", credentials: true }));
+app.use(cors({ origin: allowedClientOrigins, credentials: true }));
 app.use(express.json({ limit: "1mb" }));
 app.use(cookieParser());
 app.use(rateLimit({ windowMs: 15 * 60 * 1000, limit: 200, standardHeaders: true, legacyHeaders: false }));
