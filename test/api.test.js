@@ -58,6 +58,15 @@ beforeEach(() => {
 });
 
 describe("Authentication APIs", () => {
+  test("accepts requests forwarded through the production proxy", async () => {
+    const response = await request(app)
+      .get("/")
+      .set("X-Forwarded-For", "203.0.113.10");
+
+    expect(response.status).toBe(200);
+    expect(response.text).toBe("PulseWorks AI API is running");
+  });
+
   test("allows the deployed frontend to make credentialed API requests", async () => {
     const response = await request(app)
       .options("/api/auth/register")

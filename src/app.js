@@ -10,6 +10,8 @@ import extraRoutes from "./routes/extraRoutes.js";
 import { notFound, errorHandler } from "./middleware/errorHandler.js";
 
 const app = express();
+app.set("trust proxy", 1);
+
 export const allowedClientOrigins = [...new Set([
   "http://localhost:5173",
   "https://pulsework-ai-two.vercel.app",
